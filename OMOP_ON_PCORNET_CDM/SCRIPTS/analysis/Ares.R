@@ -16,19 +16,19 @@ cdmDatabaseSchema = "cdm"
 resultsDatabaseSchema = "results" # used to store Achilles output
 vocabDatabaseSchema = "cdm" #usually located within the cdm schema
 numThreads = 4
-cdmSourceName = 'MU'
+cdmSourceName = 'GPC'
 cdmVersion = "5.4"
 
 # Build JDBC connection string
 CONNECTION_STRING <- paste0(
   "jdbc:snowflake://", "TKNLTGA-I2B2DB", 
-  ".snowflakecomputing.com/?db=", "atlas_mu_prod",
+  ".snowflakecomputing.com/?db=", "atlas_gpc_dev",
   "&schema=", "RESULTS",
   "&warehouse=", "OMOP_ETL_WH", 
   "&role=", "OMOP_ELT", 
   "&CLIENT_RESULT_COLUMN_CASE_INSENSITIVE=true",
   "&private_key_file=", "./env/deidentified/rsa_key.p8",
-  "&private_key_file_pwd=", ""
+  "&private_key_file_pwd=", "a3s2533g3"
 )
 
 # CONNECTION_STRING <- paste0(

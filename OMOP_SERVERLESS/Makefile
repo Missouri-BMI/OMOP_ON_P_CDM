@@ -86,14 +86,8 @@ ares-build:
 	docker build --rm -t $(IMAGE_NAME) Ares
 
 ares-run:
-	@echo "Checking for existing container..."
-	-docker stop $(CONTAINER_NAME) >/dev/null 2>&1
-	-docker rm $(CONTAINER_NAME) >/dev/null 2>&1
-	@if [ ! -d "$(HOST_DATA_DIR)" ]; then \
-		echo "ERROR: Host data directory does not exist: $(HOST_DATA_DIR)"; \
-		exit 1; \
-	fi
-	@echo "Starting $(CONTAINER_NAME) mounting $(HOST_DATA_DIR)..."
+	-@docker stop $(CONTAINER_NAME) >/dev/null 2>&1
+	-@docker rm $(CONTAINER_NAME) >/dev/null 2>&1
 	docker run --name $(CONTAINER_NAME) \
 		-p 8081:80 \
 		-v "$(HOST_DATA_DIR):$(CONTAINER_DATA_DIR):ro" \

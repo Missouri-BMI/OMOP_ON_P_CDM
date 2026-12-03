@@ -257,6 +257,9 @@ The `Makefile` includes commands for managing serverless deployments and Docker 
   $$;
   ```
   - Example usage:
+  
+  ### Add users
+  
   ```sql
   CALL webapi.add_sec_users_batch(
     ARRAY['alice@example.com', 'bob@example.com'],
@@ -264,5 +267,13 @@ The `Makefile` includes commands for managing serverless deployments and Docker 
     ARRAY[true, false]
   );
   ```
+
+  ### Remove user
+  ```
+  CALL webapi.remove_sec_users_batch(
+    ARRAY['alice@example.com', 'bob@example.com']
+  )
+  ```
+  
 6. Shut down the EC2 instance when finished.
 
