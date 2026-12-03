@@ -6,14 +6,16 @@ ENV ?= dev
 
 ifeq ($(ENV), prod)
     AWS_ACCOUNT_ID := 063312575449
-    AWS_PROFILE    := mhmcb-prod
+    AWS_PROFILE    := app-web-prod
     WEBAPI_URL     := https://ohdsi-webapi.nextgenbmi.umsystem.edu/WebAPI/
     ATLAS_URL      := https://atlas.nextgenbmi.umsystem.edu/atlas
+    ATLAS3_URL     := https://atlas.nextgenbmi.umsystem.edu/atlas3
 else
     AWS_ACCOUNT_ID := 500206249851
-    AWS_PROFILE    := mhmcb
+    AWS_PROFILE    := app-web-dev
     WEBAPI_URL     := https://ohdsi-webapi-dev.nextgenbmi.umsystem.edu/WebAPI/
     ATLAS_URL      := https://atlas-dev.nextgenbmi.umsystem.edu/atlas
+    ATLAS3_URL     := https://atlas-dev.nextgenbmi.umsystem.edu/atlas3
 endif
 
 # Common AWS & ECR Variables
@@ -27,6 +29,14 @@ CONTAINER_NAME     := ohdsi-ares
 HOST_DATA_DIR      := $(abspath ../OMOP_ON_PCORNET_CDM/output/data)
 CONTAINER_DATA_DIR := /usr/share/nginx/html/ares/data
 
+
+# None of these targets produce a file of the same name. Without .PHONY, macOS's
+# case-insensitive filesystem matches `atlas`/`webapi` to the Atlas/ and WebAPI/
+# directories and make reports "is up to date" without running anything.
+.PHONY: aws-login docker-login atlas webapi \
+	snowflake-ddl-results snowflake-ddl-achilles webapi-refresh webapi-sources \
+	health-check-webapi health-check-atlas health-check-atlas3 \
+	ares-build ares-run ares-stop ares-clean
 
 # ==========================================
 # AWS & Docker Login
@@ -42,12 +52,22 @@ docker-login:
 # ==========================================
 # Atlas & WebAPI Build
 # ==========================================
+# Web client image: legacy Atlas at /atlas + Atlas3 at /atlas3 ("/" redirects to /atlas3/).
+# Step 1 builds legacy Atlas from its own Dockerfile; step 2 layers Atlas3 and the
+# combined nginx config on top (webclient/Dockerfile). Both use the same WebAPI.
+ATLAS_LEGACY_IMAGE := ohdsi-atlas-legacy:build
+
 atlas:
 	docker build --platform=linux/amd64 \
-		-t $(ECR_REPO)/ohdsi-atlas:$(TAG) \
+		-t $(ATLAS_LEGACY_IMAGE) \
 		--no-cache \
-		--build-arg WEBAPI_URL=$(WEBAPI_URL) \
 		Atlas
+	docker build --platform=linux/amd64 \
+		-t $(ECR_REPO)/ohdsi-atlas:$(TAG) \
+		-f webclient/Dockerfile \
+		--build-arg ATLAS_IMAGE=$(ATLAS_LEGACY_IMAGE) \
+		--build-arg WEBAPI_URL=$(WEBAPI_URL) \
+		.
 
 webapi:
 	docker build --platform=linux/amd64 \
@@ -77,6 +97,9 @@ health-check-webapi:
 
 health-check-atlas:
 	curl -X GET "$(ATLAS_URL)"
+
+health-check-atlas3:
+	curl -X GET "$(ATLAS3_URL)/"
 
 
 # ==========================================

@@ -1,0 +1,18 @@
+# Only the two clients and this folder are needed in the build context
+*
+!webclient
+!Atlas/docker
+!Atlas3
+Atlas3/.git
+Atlas3/.github
+Atlas3/node_modules
+Atlas3/dist
+Atlas3/tests
+Atlas3/docs
+Atlas3/articles
+Atlas3/coverage
+Atlas3/playwright-report
+Atlas3/test-results
+Atlas3/.env
+Atlas3/.env.*
+**/.DS_Store

@@ -1,0 +1,15 @@
+{
+  "api": { "url": "__WEBAPI_URL__" },
+  "userAuthenticationEnabled": true,
+  "enableSkipLogin": false,
+  "enablePermissionManagement": true,
+  "authProviders": [
+    {
+      "name": "SAML",
+      "url": "user/login/saml",
+      "ajax": false,
+      "icon": "mdi-security",
+      "isUseCredentialsForm": false
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 services:
   ohdsi-atlas:
     image: 500206249851.dkr.ecr.us-east-2.amazonaws.com/ohdsi-atlas:latest
+    # Legacy Atlas (/atlas) + Atlas3 (/atlas3). Needs the legacy base image first: run `make atlas`.
     build:
-      context: ./Atlas
+      context: .
+      dockerfile: webclient/Dockerfile
     container_name: ohdsi-atlas 
     read_only: true
     ports:
