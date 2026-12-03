@@ -1,10 +1,19 @@
 services:
   ohdsi-atlas:
     image: 500206249851.dkr.ecr.us-east-2.amazonaws.com/ohdsi-atlas:latest
+    # Atlas3 served at /atlas, built from the Atlas3 checkout with its own Dockerfile
     build:
-      context: ./Atlas
-    container_name: ohdsi-atlas 
+      context: ./Atlas3
+      args:
+        CONFIG_LOCAL: .settings/dev/config-local.json
+        CADDY_HOSTNAME: http://:8080
+        CADDY_TLS_DIRECTIVE: encode gzip
+    container_name: ohdsi-atlas
     read_only: true
+    # Caddy's state directories, writable despite the read-only root filesystem
+    tmpfs:
+      - /data
+      - /config
     ports:
       - "80:8080"
     depends_on:

@@ -6,12 +6,12 @@ ENV ?= dev
 
 ifeq ($(ENV), prod)
     AWS_ACCOUNT_ID := 063312575449
-    AWS_PROFILE    := mhmcb-prod
+    AWS_PROFILE    := app-web-prod
     WEBAPI_URL     := https://ohdsi-webapi.nextgenbmi.umsystem.edu/WebAPI/
     ATLAS_URL      := https://atlas.nextgenbmi.umsystem.edu/atlas
 else
     AWS_ACCOUNT_ID := 500206249851
-    AWS_PROFILE    := mhmcb
+    AWS_PROFILE    := app-web-dev
     WEBAPI_URL     := https://ohdsi-webapi-dev.nextgenbmi.umsystem.edu/WebAPI/
     ATLAS_URL      := https://atlas-dev.nextgenbmi.umsystem.edu/atlas
 endif
@@ -28,6 +28,11 @@ HOST_DATA_DIR      := $(abspath ../OMOP_ON_PCORNET_CDM/output/data)
 CONTAINER_DATA_DIR := /usr/share/nginx/html/ares/data
 
 
+.PHONY: aws-login docker-login atlas webapi \
+	snowflake-ddl-results snowflake-ddl-achilles webapi-refresh webapi-sources \
+	health-check-webapi health-check-atlas \
+	ares-build ares-run ares-stop ares-clean
+
 # ==========================================
 # AWS & Docker Login
 # ==========================================
@@ -42,12 +47,18 @@ docker-login:
 # ==========================================
 # Atlas & WebAPI Build
 # ==========================================
+# Atlas3 image, built from the Atlas3 checkout with its own Dockerfile and served at /atlas.
+# Per-environment settings live in Atlas3/.settings/<env>/config-local.json (not in git): the
+# WebAPI address and sign-in providers. The container listens on plain HTTP port 8080, behind
+# the load balancer that terminates TLS.
 atlas:
 	docker build --platform=linux/amd64 \
 		-t $(ECR_REPO)/ohdsi-atlas:$(TAG) \
 		--no-cache \
-		--build-arg WEBAPI_URL=$(WEBAPI_URL) \
-		Atlas
+		--build-arg CONFIG_LOCAL=.settings/$(ENV)/config-local.json \
+		--build-arg CADDY_HOSTNAME=http://:8080 \
+		--build-arg CADDY_TLS_DIRECTIVE="encode gzip" \
+		Atlas3
 
 webapi:
 	docker build --platform=linux/amd64 \
@@ -76,7 +87,7 @@ health-check-webapi:
 	curl -X GET "$(WEBAPI_URL)info"
 
 health-check-atlas:
-	curl -X GET "$(ATLAS_URL)"
+	curl -X GET "$(ATLAS_URL)/"
 
 
 # ==========================================
