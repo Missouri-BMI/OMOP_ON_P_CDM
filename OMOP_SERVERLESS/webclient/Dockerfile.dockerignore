@@ -1,7 +1,6 @@
-# Only the two clients and this folder are needed in the build context
+# Only Atlas3 and this folder are needed in the build context
 *
 !webclient
-!Atlas/docker
 !Atlas3
 Atlas3/.git
 Atlas3/.github
